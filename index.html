@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pro CBT Mock Test</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #f1f5f9; color: #0f172a; padding: 12px; }
+    .container { max-width: 720px; margin: 0 auto; background: #ffffff; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); overflow: hidden; }
+    
+    /* Header */
+    .header { background: #1e293b; color: #fff; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; }
+    .header h1 { font-size: 16px; font-weight: 600; letter-spacing: 0.3px; }
+    .timer { background: #334155; padding: 6px 12px; border-radius: 6px; font-weight: 700; font-size: 14px; color: #38bdf8; }
+    .timer.danger { background: #7f1d1d; color: #fca5a5; }
+
+    /* Sub-bar */
+    .sub-bar { background: #f8fafc; padding: 10px 18px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; font-size: 12px; color: #475569; }
+    .badge-pos { color: #16a34a; font-weight: 600; }
+    .badge-neg { color: #dc2626; font-weight: 600; }
+
+    /* Question Palette */
+    .palette-box { padding: 12px 18px; border-bottom: 1px solid #e2e8f0; background: #ffffff; }
+    .palette-title { font-size: 12px; font-weight: 600; color: #64748b; margin-bottom: 8px; text-transform: uppercase; }
+    .palette-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+    .p-btn { width: 34px; height: 34px; border-radius: 6px; border: 1px solid #cbd5e1; background: #f1f5f9; color: #334155; font-weight: 600; font-size: 13px; cursor: pointer; }
+    .p-btn.visited { background: #fee2e2; border-color: #ef4444; color: #b91c1c; }
+    .p-btn.answered { background: #16a34a; border-color: #15803d; color: #ffffff; }
+    .p-btn.active { outline: 2px solid #2563eb; outline-offset: 2px; }
+
+    /* Question Body */
+    .q-body { padding: 20px 18px; }
+    .q-num { font-size: 13px; font-weight: 700; color: #2563eb; margin-bottom: 6px; }
+    .q-text { font-size: 16px; font-weight: 500; line-height: 1.5; margin-bottom: 18px; color: #1e293b; }
+    .options { display: flex; flex-direction: column; gap: 10px; }
+    .opt-btn { text-align: left; padding: 12px 14px; border: 1.5px solid #cbd5e1; border-radius: 8px; background: #fff; font-size: 14px; cursor: pointer; transition: 0.15s; display: flex; align-items: center; gap: 10px; }
+    .opt-btn:hover { border-color: #94a3b8; background: #f8fafc; }
+    .opt-btn.selected { border-color: #2563eb; background: #eff6ff; color: #1d4ed8; font-weight: 600; }
+    .opt-tag { width: 24px; height: 24px; border-radius: 50%; background: #e2e8f0; color: #334155; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+    .opt-btn.selected .opt-tag { background: #2563eb; color: #fff; }
+
+    /* Footer Controls */
+    .footer { padding: 14px 18px; background: #f8fafc; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .btn { padding: 9px 14px; border-radius: 6px; border: none; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn-sec { background: #e2e8f0; color: #334155; }
+    .btn-clear { background: #fff; border: 1px solid #cbd5e1; color: #64748b; }
+    .btn-pri { background: #2563eb; color: #fff; }
+    .btn-sub { background: #16a34a; color: #fff; }
+
+    /* Result Screen */
+    #result-screen { display: none; padding: 20px 18px; }
+    .score-card { background: #1e293b; color: #fff; padding: 20px; border-radius: 10px; text-align: center; margin-bottom: 18px; }
+    .score-big { font-size: 32px; font-weight: 800; color: #38bdf8; margin: 6px 0; }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 20px; text-align: center; }
+    .stat-box { background: #f8fafc; border: 1px solid #e2e8f0; padding: 10px; border-radius: 8px; }
+    .stat-val { font-size: 18px; font-weight: 700; }
+    .stat-lbl { font-size: 11px; color: #64748b; margin-top: 2px; }
+    
+    .review-item { border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px; margin-bottom: 12px; }
+    .rev-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+    .tag-ok { color: #16a34a; }
+    .tag-bad { color: #dc2626; }
+    .tag-skip { color: #64748b; }
+    .exp-box { background: #f1f5f9; padding: 10px; border-radius: 6px; font-size: 12px; color: #334155; margin-top: 8px; line-height: 1.4; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- QUIZ SCREEN -->
+  <div id="quiz-screen">
+    <div class="header">
+      <h1>General Studies Mock - 01</h1>
+      <div class="timer" id="timer">05:00</div>
+    </div>
+
+    <div class="sub-bar">
+      <span>Total Questions: <strong>5</strong></span>
+      <span>Marks: <span class="badge-pos">+1.0</span> | <span class="badge-neg">-0.33</span></span>
+    </div>
+
+    <div class="palette-box">
+      <div class="palette-title">Question Palette</div>
+      <div class="palette-grid" id="palette"></div>
+    </div>
+
+    <div class="q-body">
+      <div class="q-num" id="q-number">Question 1 of 5</div>
+      <div class="q-text" id="q-text"></div>
+      <div class="options" id="options-box"></div>
+    </div>
+
+    <div class="footer">
+      <div>
+        <button class="btn btn-sec" onclick="prevQuestion()">Prev</button>
+        <button class="btn btn-clear" onclick="clearResponse()">Clear</button>
+      </div>
+      <div>
+        <button class="btn btn-pri" onclick="nextQuestion()">Save & Next</button>
+        <button class="btn btn-sub" onclick="submitQuiz()">Submit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div id="result-screen">
+    <div class="score-card">
+      <div style="font-size: 13px; color: #94a3b8;">FINAL SCORE (OUT OF 5)</div>
+      <div class="score-big" id="final-score">0.00</div>
+      <div style="font-size: 13px;" id="accuracy-text">Accuracy: 0%</div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-box"><div class="stat-val" style="color:#16a34a" id="res-correct">0</div><div class="stat-lbl">Correct (+1)</div></div>
+      <div class="stat-box"><div class="stat-val" style="color:#dc2626" id="res-wrong">0</div><div class="stat-lbl">Wrong (-0.33)</div></div>
+      <div class="stat-box"><div class="stat-val" style="color:#64748b" id="res-skip">0</div><div class="stat-lbl">Skipped (0)</div></div>
+    </div>
+
+    <h3 style="font-size: 15px; margin-bottom: 12px;">Detailed Solution & Analysis</h3>
+    <div id="review-container"></div>
+
+    <button class="btn btn-pri" style="width: 100%; padding: 12px; margin-top: 10px;" onclick="restartQuiz()">Re-attempt Mock Test</button>
+  </div>
+</div>
+
+<script>
+  // APNE SAWAL YAHAN BADAL YA ADD KAR SAKTE HAIN
+  const questions = [
+    {
+      q: "Battle of Buxar kis varsh lada gaya tha?",
+      options: ["1757", "1761", "1764", "1765"],
+      correct: 2,
+      explanation: "Battle of Buxar 22 October 1764 ko British East India Company (Hector Munro) aur Mir Qasim, Shuja-ud-Daula tatha Shah Alam II ki sanyukt sena ke beech hua tha."
+    },
+    {
+      q: "Bhartiya Samvidhan ka kaun sa Article 'Abolition of Untouchability' se sambandhit hai?",
+      options: ["Article 14", "Article 17", "Article 19", "Article 21"],
+      correct: 1,
+      explanation: "Fundamental Rights (Part III) ke antargat Article 17 asprishyata (untouchability) ko samapt karta hai."
+    },
+    {
+      q: "Electric Current ki SI unit kya hai?",
+      options: ["Volt", "Ohm", "Ampere", "Watt"],
+      correct: 2,
+      explanation: "Electric Current ko Ampere (A) mein maapa jata hai, jabki Volt potential difference aur Ohm resistance ki unit hai."
+    },
+    {
+      q: "Yadi x + 1/x = 5 hai, toh x² + 1/x² ka maan kya hoga?",
+      options: ["25", "23", "27", "21"],
+      correct: 1,
+      explanation: "Donon taraf square karne par: (x + 1/x)² = 25 => x² + 1/x² + 2 = 25 => x² + 1/x² = 23."
+    },
+    {
+      q: "Kis nadi ko 'Sorrow of Bihar' kaha jata hai?",
+      options: ["Gandak", "Son", "Kosi", "Punpun"],
+      correct: 2,
+      explanation: "Kosi nadi apna marg badalne aur uttari Bihar mein har saal aane wali baadh ke karan 'Sorrow of Bihar' kehlati hai."
+    }
+  ];
+
+  let currentQuestion = 0;
+  let userAnswers = new Array(questions.length).fill(null);
+  let visited = new Array(questions.length).fill(false);
+  let timeLeft = 300; // 5 minutes in seconds
+  let timerInterval;
+
+  function initQuiz() {
+    visited[0] = true;
+    renderPalette();
+    renderQuestion();
+    startTimer();
+  }
+
+  function startTimer() {
+    clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+      timeLeft--;
+      const mins = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+      const secs = String(timeLeft % 60).padStart(2, '0');
+      const timerEl = document.getElementById('timer');
+      timerEl.textContent = `${mins}:${secs}`;
+      if (timeLeft <= 60) timerEl.classList.add('danger');
+      if (timeLeft <= 0) submitQuiz();
+    }, 1000);
+  }
+
+  function renderPalette() {
+    const palette = document.getElementById('palette');
+    palette.innerHTML = '';
+    questions.forEach((_, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'p-btn';
+      btn.textContent = idx + 1;
+      if (userAnswers[idx] !== null) btn.classList.add('answered');
+      else if (visited[idx]) btn.classList.add('visited');
+      if (idx === currentQuestion) btn.classList.add('active');
+      btn.onclick = () => goToQuestion(idx);
+      palette.appendChild(btn);
+    });
+  }
+
+  function renderQuestion() {
+    const qObj = questions[currentQuestion];
+    document.getElementById('q-number').textContent = `Question ${currentQuestion + 1} of ${questions.length}`;
+    document.getElementById('q-text').textContent = qObj.q;
+
+    const optionsBox = document.getElementById('options-box');
+    optionsBox.innerHTML = '';
+    const tags = ['A', 'B', 'C', 'D'];
+
+    qObj.options.forEach((opt, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'opt-btn';
+      if (userAnswers[currentQuestion] === idx) btn.classList.add('selected');
+      btn.innerHTML = `<span class="opt-tag">${tags[idx]}</span><span>${opt}</span>`;
+      btn.onclick = () => selectOption(idx);
+      optionsBox.appendChild(btn);
+    });
+  }
+
+  function selectOption(idx) {
+    userAnswers[currentQuestion] = idx;
+    renderQuestion();
+    renderPalette();
+  }
+
+  function clearResponse() {
+    userAnswers[currentQuestion] = null;
+    renderQuestion();
+    renderPalette();
+  }
+
+  function goToQuestion(idx) {
+    currentQuestion = idx;
+    visited[idx] = true;
+    renderQuestion();
+    renderPalette();
+  }
+
+  function nextQuestion() {
+    if (currentQuestion < questions.length - 1) {
+      goToQuestion(currentQuestion + 1);
+    }
+  }
+
+  function prevQuestion() {
+    if (currentQuestion > 0) {
+      goToQuestion(currentQuestion - 1);
+    }
+  }
+
+  function submitQuiz() {
+    clearInterval(timerInterval);
+    document.getElementById('quiz-screen').style.display = 'none';
+    document.getElementById('result-screen').style.display = 'block';
+
+    let correct = 0, wrong = 0, skip = 0;
+    const reviewContainer = document.getElementById('review-container');
+    reviewContainer.innerHTML = '';
+
+    questions.forEach((q, idx) => {
+      const ans = userAnswers[idx];
+      let statusHTML = '';
+      if (ans === null) {
+        skip++;
+        statusHTML = `<span class="tag-skip">Skipped (0)</span>`;
+      } else if (ans === q.correct) {
+        correct++;
+        statusHTML = `<span class="tag-ok">Correct (+1.0)</span>`;
+      } else {
+        wrong++;
+        statusHTML = `<span class="tag-bad">Wrong (-0.33)</span>`;
+      }
+
+      const userText = ans !== null ? q.options[ans] : 'Not Attempted';
+      const rightText = q.options[q.correct];
+
+      const item = document.createElement('div');
+      item.className = 'review-item';
+      item.innerHTML = `
+        <div class="rev-head"><span>Q${idx + 1}.</span>${statusHTML}</div>
+        <div style="font-size: 14px; font-weight: 500; margin-bottom: 8px;">${q.q}</div>
+        <div style="font-size: 12px; color: #475569;">Aapka Jawab: <strong>${userText}</strong> | Sahi Jawab: <strong style="color:#16a34a">${rightText}</strong></div>
+        <div class="exp-box"><strong>Explanation:</strong> ${q.explanation}</div>
+      `;
+      reviewContainer.appendChild(item);
+    });
+
+    const finalScore = (correct * 1 - wrong * 0.33).toFixed(2);
+    const attempted = correct + wrong;
+    const accuracy = attempted > 0 ? ((correct / attempted) * 100).toFixed(1) : 0;
+
+    document.getElementById('final-score').textContent = finalScore;
+    document.getElementById('accuracy-text').textContent = `Accuracy: ${accuracy}% (${attempted}/${questions.length} Attempted)`;
+    document.getElementById('res-correct').textContent = correct;
+    document.getElementById('res-wrong').textContent = wrong;
+    document.getElementById('res-skip').textContent = skip;
+  }
+
+  function restartQuiz() {
+    currentQuestion = 0;
+    userAnswers = new Array(questions.length).fill(null);
+    visited = new Array(questions.length).fill(false);
+    timeLeft = 300;
+    document.getElementById('timer').textContent = '05:00';
+    document.getElementById('timer').classList.remove('danger');
+    document.getElementById('result-screen').style.display = 'none';
+    document.getElementById('quiz-screen').style.display = 'block';
+    initQuiz();
+  }
+
+  initQuiz();
+</script>
+</body>
+</html>
